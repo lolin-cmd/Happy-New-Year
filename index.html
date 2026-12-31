@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>শুভ নববর্ষ ২০২৭ 🎆 Happy New Year</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Noto Sans Bengali", sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #0b0033, #3b0f6e, #8e1e7a, #ff6a3d);
+    color: #fff;
+    text-align: center;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  canvas { position: fixed; inset: 0; z-index: 0; }
+  .box { position: relative; z-index: 1; }
+  h1 {
+    font-size: clamp(42px, 10vw, 96px);
+    background: linear-gradient(90deg, #ffe259, #ffa751, #ff5e9c, #ffe259);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 3s linear infinite;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+  .year { font-size: clamp(64px, 16vw, 150px); font-weight: 900; line-height: 1.05; text-shadow: 0 0 40px #ffd700aa; }
+  p { font-size: clamp(16px, 4vw, 24px); margin: 14px auto; max-width: 640px; line-height: 1.7; }
+  .count { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 26px 0; }
+  .unit {
+    background: #ffffff22; border: 1px solid #ffffff55; border-radius: 16px;
+    min-width: 78px; padding: 14px 10px; backdrop-filter: blur(4px);
+  }
+  .num { font-size: 38px; font-weight: 800; }
+  .lbl { font-size: 13px; opacity: .9; }
+  button {
+    font-size: 18px; font-weight: 700; padding: 14px 30px; border: 0; border-radius: 999px;
+    background: linear-gradient(90deg, #ffd700, #ff8c42); color: #4a1600; cursor: pointer;
+    box-shadow: 0 6px 24px #0008;
+  }
+  button:active { transform: scale(.96); }
+  footer { margin-top: 30px; font-size: 15px; opacity: .9; }
+</style>
+</head>
+<body>
+<canvas id="fw"></canvas>
+<div class="box">
+  <h1>🎆 শুভ নববর্ষ 🎆</h1>
+  <div class="year">2027</div>
+  <p>Happy New Year! নতুন বছর তোমার জীবনে সুখ, শান্তি আর সাফল্য নিয়ে আসুক।<br>
+     May this year bring you happiness, peace and success.</p>
+
+  <div class="count" id="count">
+    <div class="unit"><div class="num" id="d">0</div><div class="lbl">দিন / Days</div></div>
+    <div class="unit"><div class="num" id="h">0</div><div class="lbl">ঘণ্টা / Hours</div></div>
+    <div class="unit"><div class="num" id="m">0</div><div class="lbl">মিনিট / Minutes</div></div>
+    <div class="unit"><div class="num" id="s">0</div><div class="lbl">সেকেন্ড / Seconds</div></div>
+  </div>
+  <p id="msg">নতুন বছর আসতে বাকি…</p>
+  <button onclick="burst()">🎇 আতশবাজি ফাটাও!</button>
+  <footer>— Lolin Chakma</footer>
+</div>
+
+<script>
+// Countdown to 1 January 2027, Bangladesh time (UTC+6)
+const target = new Date("2027-01-01T00:00:00+06:00").getTime();
+function tick() {
+  let diff = target - Date.now();
+  if (diff <= 0) {
+    document.getElementById("msg").textContent = "🎉 নতুন বছর এসে গেছে! Happy New Year 2027!";
+    diff = 0;
+  }
+  const set = (id, v) => document.getElementById(id).textContent = String(v).padStart(2, "0");
+  set("d", Math.floor(diff / 86400000));
+  set("h", Math.floor(diff / 3600000) % 24);
+  set("m", Math.floor(diff / 60000) % 60);
+  set("s", Math.floor(diff / 1000) % 60);
+}
+tick(); setInterval(tick, 1000);
+
+// Fireworks on canvas
+const cv = document.getElementById("fw"), ctx = cv.getContext("2d");
+let W, H, parts = [];
+function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+resize(); addEventListener("resize", resize);
+
+function burst(x = Math.random() * W, y = Math.random() * H * 0.55) {
+  const color = `hsl(${Math.random() * 360}, 100%, 65%)`;
+  for (let i = 0; i < 90; i++) {
+    const a = Math.random() * Math.PI * 2, sp = Math.random() * 5 + 1;
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 70, color });
+  }
+}
+function loop() {
+  ctx.fillStyle = "rgba(10,0,40,0.18)";
+  ctx.fillRect(0, 0, W, H);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.life--;
+    ctx.globalAlpha = Math.max(p.life / 70, 0);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+loop();
+setInterval(() => burst(), 900);          // auto fireworks
+addEventListener("click", e => burst(e.clientX, e.clientY)); // tap anywhere
+burst(W / 2, H / 3);
+</script>
+</body>
+</html>
